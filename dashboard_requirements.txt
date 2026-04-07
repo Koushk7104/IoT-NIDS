@@ -1,0 +1,15 @@
+# IoT-NIDS Dashboard - Python Dependencies
+
+# Web Framework
+Flask==2.3.2
+Werkzeug==2.3.6
+
+# Data Visualization
+plotly==5.14.0
+
+# Data Processing
+pandas==2.0.2
+numpy==1.24.3
+
+# Optional: For enhanced features
+requests==2.31.0

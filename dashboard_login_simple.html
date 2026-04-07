@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT-NIDS Login</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 165, 0, 0.1) 0%, transparent 50%);
+            animation: gradientShift 15s ease infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        .login-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .login-wrapper.hidden {
+            opacity: 0;
+            visibility: hidden;
+            z-index: -1;
+        }
+
+        /* Login Form */
+        .login-box {
+            background: linear-gradient(180deg, #2d2d3d 0%, #1e1e2e 100%);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                0 0 50px rgba(255, 107, 107, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 3em;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .login-subtext {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #b0b0b0;
+            font-weight: 600;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 15px 20px;
+            background: linear-gradient(180deg, #3d3d4d 0%, #2d2d3d 100%);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1em;
+            font-family: 'SF Pro Display', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                inset 0 2px 5px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        input[type="text"]::placeholder,
+        input[type="password"]::placeholder {
+            color: #666;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #ffa500;
+            background: linear-gradient(180deg, #4d4d5d 0%, #3d3d4d 100%);
+            box-shadow: 
+                inset 0 2px 5px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+                0 0 20px rgba(255, 165, 0, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 25px rgba(255, 107, 107, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 12px 35px rgba(255, 107, 107, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Dashboard Container (hidden initially) */
+        .dashboard-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            min-height: 100vh;
+            padding: 30px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .dashboard-container.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px;
+            background: linear-gradient(180deg, #2d2d3d 0%, #1e1e2e 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #ffa500;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 50%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .timestamp {
+            color: #ffa500;
+            font-size: 0.9em;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(30, 30, 46, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            flex-wrap: wrap;
+            z-index: 50;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: linear-gradient(180deg, #3d3d4d 0%, #2d2d3d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #b0b0b0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s;
+            z-index: 60;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: #ffa500;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(180deg, #ffa500 0%, #ff8800 100%);
+            color: #000;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(180deg, #2d2d3d 0%, #1e1e2e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: 900;
+            margin: 15px 0;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .stat-critical .stat-value { color: #ff6b6b; }
+        .stat-high .stat-value { color: #ffa500; }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(180deg, #3d3d4d 0%, #2d2d3d 100%);
+            color: #ffa500;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 165, 0, 0.3);
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(255, 165, 0, 0.05);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-critical {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .status-high {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+
+        .status-medium {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+        }
+
+        .status-low {
+            background: rgba(107, 203, 119, 0.2);
+            color: #6bcb77;
+        }
+
+        .status-active {
+            background: rgba(107, 203, 119, 0.2);
+            color: #6bcb77;
+        }
+
+        .status-offline {
+            background: rgba(200, 200, 200, 0.2);
+            color: #c8c8c8;
+        }
+
+        @media (max-width: 768px) {
+            .login-box { padding: 30px; }
+            h1 { font-size: 1.8em; }
+            .dashboard-container { padding: 15px; }
+            table { font-size: 0.85em; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-wrapper" id="loginScreen">
+        <div class="login-box">
+            <div class="logo">🔒</div>
+            <h1>IoT-NIDS</h1>
+            <p class="login-subtext">Security Monitoring System</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" value="admin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" value="password" required>
+                </div>
+
+                <button type="submit" class="login-btn">🔓 SIGN IN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div class="dashboard-container" id="dashboardScreen">
+        <header>
+            <div class="header-top">
+                <div></div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div>
+                        <div id="userName">Admin</div>
+                        <div style="font-size: 0.8em; color: #888;">Administrator</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()" style="z-index: 1000;">🚪 Logout</button>
+            </div>
+            <h1>🔒 IoT-NIDS Dashboard</h1>
+            <div class="timestamp" id="timestamp">Real-Time Threat Detection</div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'overview')">📊 Overview</button>
+            <button class="tab-btn" onclick="switchTab(event, 'analysis')">📈 Analysis</button>
+            <button class="tab-btn" onclick="switchTab(event, 'alerts')">🚨 Alerts</button>
+            <button class="tab-btn" onclick="switchTab(event, 'devices')">🔌 Devices</button>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab-content active">
+            <div class="grid">
+                <div class="card stat-card stat-critical">
+                    <div style="color: #aaa; font-size: 0.9em; text-transform: uppercase;">🔴 Critical</div>
+                    <div class="stat-value" id="stat-critical">0</div>
+                </div>
+                <div class="card stat-card stat-high">
+                    <div style="color: #aaa; font-size: 0.9em; text-transform: uppercase;">🟠 High</div>
+                    <div class="stat-value" id="stat-high">0</div>
+                </div>
+                <div class="card stat-card">
+                    <div style="color: #aaa; font-size: 0.9em; text-transform: uppercase;">🟡 Medium</div>
+                    <div class="stat-value" id="stat-medium">0</div>
+                </div>
+                <div class="card stat-card">
+                    <div style="color: #aaa; font-size: 0.9em; text-transform: uppercase;">🟢 Low</div>
+                    <div class="stat-value" id="stat-low">0</div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: #ffa500;">Alert Status</h3>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: #ffa500;">Severity Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYSIS TAB -->
+        <div id="analysis" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: #ffa500;">📈 Threat Types</h3>
+                    <div class="chart-container">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: #ffa500;">🕐 Alerts Over Time</h3>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px; color: #ffa500;">Top Threat Sources</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source IP</th>
+                            <th>Threat Type</th>
+                            <th>Count</th>
+                            <th>Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="threatsTable">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ALERTS TAB -->
+        <div id="alerts" class="tab-content">
+            <div class="card">
+                <h3 style="margin-bottom: 20px; color: #ffa500;">🚨 Recent Alerts</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertsTable">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DEVICES TAB -->
+        <div id="devices" class="tab-content">
+            <div class="card">
+                <h3 style="margin-bottom: 20px; color: #ffa500;">🔌 Connected Devices</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device ID</th>
+                            <th>Device Name</th>
+                            <th>IP Address</th>
+                            <th>Status</th>
+                            <th>Last Seen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devicesTable">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Last Updated: <span id="lastUpdate">--:--:--</span></p>
+        </div>
+    </div>
+
+    <script>
+        let statusChartInstance = null;
+        let severityChartInstance = null;
+        let threatChartInstance = null;
+        let timelineChartInstance = null;
+        let updateInterval = null;
+
+        // Sample threat data
+        const threatTypes = ['DDoS Attack', 'Port Scan', 'SQL Injection', 'Malware', 'Brute Force'];
+        const threatSources = [
+            '192.168.1.50', '10.0.0.20', '172.16.0.15', '192.168.1.100', '10.0.0.50'
+        ];
+        const deviceList = [
+            { id: 'DEV001', name: 'IoT Camera', ip: '192.168.1.10', status: 'active' },
+            { id: 'DEV002', name: 'Temperature Sensor', ip: '192.168.1.11', status: 'active' },
+            { id: 'DEV003', name: 'Motion Detector', ip: '192.168.1.12', status: 'active' },
+            { id: 'DEV004', name: 'Smart Lock', ip: '192.168.1.13', status: 'offline' },
+            { id: 'DEV005', name: 'Network Router', ip: '192.168.1.1', status: 'active' }
+        ];
+
+        // Handle login
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username && password) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                const dashboardScreen = document.getElementById('dashboardScreen');
+                dashboardScreen.classList.add('show');
+                window.scrollTo(0, 0);
+                
+                const initials = username.substring(0, 1).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                document.getElementById('userName').textContent = username.charAt(0).toUpperCase() + username.slice(1);
+                
+                setTimeout(() => {
+                    initDashboard();
+                }, 100);
+            }
+        }
+
+        // Handle logout
+        function handleLogout() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+            
+            if (statusChartInstance) {
+                statusChartInstance.destroy();
+                statusChartInstance = null;
+            }
+            if (severityChartInstance) {
+                severityChartInstance.destroy();
+                severityChartInstance = null;
+            }
+            if (threatChartInstance) {
+                threatChartInstance.destroy();
+                threatChartInstance = null;
+            }
+            if (timelineChartInstance) {
+                timelineChartInstance.destroy();
+                timelineChartInstance = null;
+            }
+
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.remove('show');
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'password';
+            window.scrollTo(0, 0);
+        }
+
+        // Generate mock data
+        function generateMockData() {
+            const critical = Math.floor(Math.random() * 5);
+            const high = Math.floor(Math.random() * 8);
+            const medium = Math.floor(Math.random() * 12);
+            const low = Math.floor(Math.random() * 15);
+            return { critical, high, medium, low };
+        }
+
+        // Generate alerts data
+        function generateAlerts() {
+            const alerts = [];
+            for (let i = 0; i < 6; i++) {
+                const threatType = threatTypes[Math.floor(Math.random() * threatTypes.length)];
+                const severities = ['critical', 'high', 'medium', 'low'];
+                const severity = severities[Math.floor(Math.random() * severities.length)];
+                const time = new Date(Date.now() - Math.random() * 3600000).toLocaleTimeString();
+                const source = threatSources[Math.floor(Math.random() * threatSources.length)];
+                
+                alerts.push({
+                    time,
+                    type: threatType,
+                    source,
+                    severity,
+                    status: Math.random() > 0.5 ? 'Active' : 'Acknowledged'
+                });
+            }
+            return alerts;
+        }
+
+        // Generate threat sources data
+        function generateThreats() {
+            const threats = [];
+            for (let i = 0; i < 5; i++) {
+                threats.push({
+                    ip: threatSources[i],
+                    type: threatTypes[i],
+                    count: Math.floor(Math.random() * 50) + 10,
+                    severity: ['critical', 'high', 'medium'][Math.floor(Math.random() * 3)]
+                });
+            }
+            return threats;
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            updateTimestamp();
+            updateStats();
+            updateCharts();
+            updateTables();
+            
+            setInterval(updateTimestamp, 1000);
+            updateInterval = setInterval(() => {
+                updateStats();
+                updateCharts();
+                updateTables();
+            }, 5000);
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('timestamp').textContent = `Last Update: ${now.toLocaleString()}`;
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+        }
+
+        function updateStats() {
+            const { critical, high, medium, low } = generateMockData();
+            document.getElementById('stat-critical').textContent = critical;
+            document.getElementById('stat-high').textContent = high;
+            document.getElementById('stat-medium').textContent = medium;
+            document.getElementById('stat-low').textContent = low;
+        }
+
+        function updateCharts() {
+            const { critical, high, medium, low } = generateMockData();
+            
+            // Status Chart
+            const ctxStatusElement = document.getElementById('statusChart');
+            if (ctxStatusElement) {
+                if (statusChartInstance) {
+                    statusChartInstance.data.datasets[0].data = [critical + high, medium, low];
+                    statusChartInstance.update();
+                } else {
+                    const ctx = ctxStatusElement.getContext('2d');
+                    statusChartInstance = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Active', 'Acknowledged', 'Resolved'],
+                            datasets: [{
+                                data: [critical + high, medium, low],
+                                backgroundColor: ['#ff6b6b', '#ffa500', '#6bcb77'],
+                                borderColor: '#1e1e2e',
+                                borderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#e0e0e0' } } }
+                        }
+                    });
+                }
+            }
+
+            // Severity Chart
+            const ctxSeverityElement = document.getElementById('severityChart');
+            if (ctxSeverityElement) {
+                if (severityChartInstance) {
+                    severityChartInstance.data.datasets[0].data = [critical, high, medium, low];
+                    severityChartInstance.update();
+                } else {
+                    const ctx = ctxSeverityElement.getContext('2d');
+                    severityChartInstance = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Critical', 'High', 'Medium', 'Low'],
+                            datasets: [{
+                                data: [critical, high, medium, low],
+                                backgroundColor: ['#ff6b6b', '#ffa500', '#ffd93d', '#6bcb77'],
+                                borderColor: '#1e1e2e',
+                                borderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#e0e0e0' } } }
+                        }
+                    });
+                }
+            }
+
+            // Threat Chart
+            const ctxThreatElement = document.getElementById('threatChart');
+            if (ctxThreatElement) {
+                const threatData = [
+                    Math.floor(Math.random() * 30),
+                    Math.floor(Math.random() * 25),
+                    Math.floor(Math.random() * 20),
+                    Math.floor(Math.random() * 15),
+                    Math.floor(Math.random() * 10)
+                ];
+                
+                if (threatChartInstance) {
+                    threatChartInstance.data.datasets[0].data = threatData;
+                    threatChartInstance.update();
+                } else {
+                    const ctx = ctxThreatElement.getContext('2d');
+                    threatChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: threatTypes,
+                            datasets: [{
+                                label: 'Count',
+                                data: threatData,
+                                backgroundColor: ['#ff6b6b', '#ffa500', '#ffd93d', '#6bcb77', '#4d9bff'],
+                                borderColor: '#1e1e2e',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#e0e0e0' } } },
+                            scales: {
+                                x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Timeline Chart
+            const ctxTimelineElement = document.getElementById('timelineChart');
+            if (ctxTimelineElement) {
+                const hours = [];
+                const timelineData = [];
+                const now = new Date();
+                
+                for (let i = 23; i >= 0; i--) {
+                    const hour = new Date(now - i * 3600000);
+                    hours.push(hour.getHours() + ':00');
+                    timelineData.push(Math.floor(Math.random() * 30) + 5);
+                }
+                
+                if (timelineChartInstance) {
+                    timelineChartInstance.data.labels = hours;
+                    timelineChartInstance.data.datasets[0].data = timelineData;
+                    timelineChartInstance.update();
+                } else {
+                    const ctx = ctxTimelineElement.getContext('2d');
+                    timelineChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: hours,
+                            datasets: [{
+                                label: 'Alerts',
+                                data: timelineData,
+                                borderColor: '#ffa500',
+                                backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#e0e0e0' } } },
+                            scales: {
+                                x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        function updateTables() {
+            // Update Alerts Table
+            const alertsTable = document.getElementById('alertsTable');
+            if (alertsTable) {
+                const alerts = generateAlerts();
+                alertsTable.innerHTML = alerts.map(alert => `
+                    <tr>
+                        <td>${alert.time}</td>
+                        <td>${alert.type}</td>
+                        <td>${alert.source}</td>
+                        <td><span class="status-badge status-${alert.severity}">${alert.severity.toUpperCase()}</span></td>
+                        <td><span class="status-badge status-${alert.status === 'Active' ? 'active' : 'medium'}">${alert.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update Threats Table
+            const threatsTable = document.getElementById('threatsTable');
+            if (threatsTable) {
+                const threats = generateThreats();
+                threatsTable.innerHTML = threats.map(threat => `
+                    <tr>
+                        <td>${threat.ip}</td>
+                        <td>${threat.type}</td>
+                        <td>${threat.count}</td>
+                        <td><span class="status-badge status-${threat.severity}">${threat.severity.toUpperCase()}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update Devices Table
+            const devicesTable = document.getElementById('devicesTable');
+            if (devicesTable) {
+                const now = new Date();
+                devicesTable.innerHTML = deviceList.map(device => `
+                    <tr>
+                        <td>${device.id}</td>
+                        <td>${device.name}</td>
+                        <td>${device.ip}</td>
+                        <td><span class="status-badge status-${device.status}">${device.status.toUpperCase()}</span></td>
+                        <td>${now.toLocaleTimeString()}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function switchTab(event, tabName) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const selectedTab = document.getElementById(tabName);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            if (event.target) {
+                event.target.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
